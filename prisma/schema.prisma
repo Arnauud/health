@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ImportJob {
+  id            String   @id @default(cuid())
+  fileName      String
+  importedAt    DateTime @default(now())
+  parserVersion String
+  recordCount   Int
+  records       HealthRecord[]
+}
+
+model HealthRecord {
+  id              String    @id @default(cuid())
+  sourceRecordKey String    @unique
+  appleType       String
+  metricType      String
+  sourceName      String?
+  unit            String?
+  valueNumber     Float?
+  valueText       String?
+  startAt         DateTime
+  endAt           DateTime
+  importJobId     String
+  importJob       ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+
+  @@index([metricType, startAt])
+}
+
+model DailySummary {
+  id                  String   @id @default(cuid())
+  date                DateTime @unique
+  sleepHours          Float?
+  restingHeartRateAvg Float?
+  heartRateAvg        Float?
+  hrvAvg              Float?
+  respiratoryRateAvg  Float?
+  wristTempAvg        Float?
+  steps               Int?
+  activeEnergyKcal    Float?
+  workoutMinutes      Float?
+  readinessStatus     String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
